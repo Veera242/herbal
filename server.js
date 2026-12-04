@@ -15,6 +15,8 @@ app.use((req, res, next) => {
   res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' });
   next();
 });
+// Uploaded photos (may live outside public/ when DATA_DIR/UPLOADS_DIR is set).
+app.use('/uploads', express.static(require('./lib/paths').UPLOADS_DIR));
 app.use(express.static(path.join(__dirname, 'public')));
 for (const f of ['cormorant-garamond', 'jost'])
   app.use('/fonts/' + f, express.static(path.join(__dirname, 'node_modules', '@fontsource', f)));

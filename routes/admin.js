@@ -9,7 +9,7 @@ const excel = require('../lib/excel');
 const mailer = require('../lib/mailer');
 const md = require('../lib/markdown');
 
-const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
+const { UPLOADS_DIR: uploadDir } = require('../lib/paths');
 fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
 const sheetUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
