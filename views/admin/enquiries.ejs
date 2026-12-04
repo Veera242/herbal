@@ -1,0 +1,49 @@
+<%- include('head') %>
+<%
+  const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+  const when = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const n = { new: all.filter((e) => !e.done).length, done: all.filter((e) => e.done).length, all: all.length, whatsapp: leads.length };
+%>
+<div class="toolbar">
+  <div class="seg">
+    <a href="?tab=new" class="<%= tab === 'new' ? 'on' : '' %>">New<em><%= n.new %></em></a>
+    <a href="?tab=done" class="<%= tab === 'done' ? 'on' : '' %>">Done<em><%= n.done %></em></a>
+    <a href="?tab=all" class="<%= tab === 'all' ? 'on' : '' %>">All forms<em><%= n.all %></em></a>
+    <a href="?tab=whatsapp" class="<%= tab === 'whatsapp' ? 'on' : '' %>">WhatsApp clicks<em><%= n.whatsapp %></em></a>
+  </div>
+</div>
+
+<% if (tab === 'whatsapp') { %>
+<section class="card-a">
+  <header><div><h3>WhatsApp enquiry clicks</h3><p>Each time a customer tapped “Enquiry on WhatsApp”. The conversation itself is in your WhatsApp.</p></div></header>
+  <% if (!leads.length) { %><p class="empty-a">No WhatsApp enquiries yet.</p><% } else { %>
+  <div class="scroll"><table>
+    <thead><tr><th>Product</th><th class="num">Quantity</th><th>When</th></tr></thead>
+    <tbody><% leads.slice(0, 300).forEach((l) => { %>
+      <tr><td><b style="font-weight:500"><%= l.name %></b></td><td class="num"><%= l.qty ? l.qty.toLocaleString('en-IN') + ' ' + l.unit : '–' %></td><td style="color:var(--text-2)"><%= when(l.date) %> · <%= ago(l.date) %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</section>
+<% } else { %>
+<section class="card-a">
+  <header><div><h3><%= tab === 'new' ? 'New enquiries' : tab === 'done' ? 'Handled enquiries' : 'All form enquiries' %></h3><p>Sent from the Contact page form</p></div></header>
+  <% if (!enquiries.length) { %><p class="empty-a"><%= tab === 'new' ? 'You are all caught up. New messages from the Contact page appear here.' : 'Nothing here yet.' %></p><% } %>
+  <% enquiries.forEach((e) => { const digits = e.phone.replace(/\D/g, ''); %>
+    <div class="enq <%= e.done ? 'done' : '' %>">
+      <div class="avatar"><%= (e.name[0] || '?').toUpperCase() %></div>
+      <div>
+        <b><%= e.name %></b> <% if (!e.done) { %><span class="status ok" style="margin-left:6px">New</span><% } %>
+        <div class="meta"><a href="tel:<%= e.phone %>"><%= e.phone %></a><% if (e.email) { %> · <a href="mailto:<%= e.email %>"><%= e.email %></a><% } %> · <%= when(e.date) %> (<%= ago(e.date) %>)<% if (e.source) { %> · via <%= e.source %><% } %><% if (e.emailed) { %> · <span title="Emailed to the team">✉ emailed</span><% } else if (e.emailError) { %> · <span style="color:#9a3a24" title="<%= e.emailError %>">✉ not emailed</span><% } %></div>
+        <p><%= e.message %></p>
+      </div>
+      <div class="row-actions">
+        <a class="icon-btn wa-mini" href="https://wa.me/<%= digits.length === 10 ? '91' + digits : digits %>?text=<%= encodeURIComponent('Hello ' + e.name + ', thank you for your enquiry to ' + s.brand + '.') %>" target="_blank" rel="noopener">Reply on WhatsApp</a>
+        <form method="post" action="/admin/enquiries/<%= e.id %>/toggle?tab=<%= tab %>"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="icon-btn"><%= e.done ? 'Mark as new' : 'Mark as done' %></button></form>
+        <form method="post" action="/admin/enquiries/<%= e.id %>/delete?tab=<%= tab %>" onsubmit="return confirm('Delete this enquiry?')"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="icon-btn danger">Delete</button></form>
+      </div>
+    </div>
+  <% }) %>
+</section>
+<% } %>
+<%- include('foot') %>

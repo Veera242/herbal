@@ -1,0 +1,49 @@
+<%- include('head') %>
+<div class="grid-2">
+  <form class="card-a" method="post" action="/admin/settings">
+    <header><div><h3>Business details</h3><p>Shown in the header, footer and Contact page</p></div></header>
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <div class="two">
+    <% [['brand','Brand name'],['tagline','Tagline'],['whatsapp','WhatsApp number with country code'],['phone','Phone'],['email','Email'],['hours','Working hours (leave empty to hide)']].forEach(([k,n]) => { %>
+      <label><%= n %><input name="<%= k %>" value="<%= s[k] %>" maxlength="200" <%= ['brand','whatsapp'].includes(k) ? 'required' : '' %>></label>
+    <% }) %>
+    </div>
+    <label>Address<input name="address" value="<%= s.address %>" maxlength="200"></label>
+    <div class="three">
+      <label>Facebook page link<input name="facebook" value="<%= s.facebook || '' %>" maxlength="300" placeholder="https://facebook.com/…"></label>
+      <label>Instagram link<input name="instagram" value="<%= s.instagram || '' %>" maxlength="300" placeholder="https://instagram.com/…"></label>
+      <label>YouTube channel link<input name="youtube" value="<%= s.youtube || '' %>" maxlength="300" placeholder="https://youtube.com/@…"></label>
+    </div>
+    <p class="hint" style="margin-top:-6px">The Facebook, Instagram and YouTube icons are always shown in the website footer; each one opens your page once its link is filled in here.</p>
+    <label>Announcement bar (leave empty to hide)<input name="announcement" value="<%= s.announcement %>" maxlength="200"></label>
+    <p class="hint">WhatsApp example: 919876543210 (91 + your 10-digit number). All enquiry buttons open this number.</p>
+    <button class="btn solid">Save settings</button>
+  </form>
+  <form class="card-a" method="post" action="/admin/password">
+    <header><div><h3>Change password</h3><p>Use 8 or more characters</p></div></header>
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+    <label>New password<input type="password" name="next" minlength="8" required autocomplete="new-password"></label>
+    <button class="btn solid">Change password</button>
+  </form>
+</div>
+<form id="mail" class="card-a" method="post" action="/admin/settings/mail" style="margin-top:24px">
+  <header><div><h3>Email notifications</h3><p>Every enquiry from the Contact page and the popup form is emailed to these addresses.</p></div>
+    <span class="status ok"><%= mail.method === 'smtp' ? 'Sending via Gmail' : 'Sending via FormSubmit' %></span></header>
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <label>Send enquiries to (separate with commas)<input name="to" value="<%= mail.to %>" maxlength="400" required></label>
+  <p class="hint"><% if (mail.method === 'formsubmit') { %>No password needed. The <b>first</b> address receives a one-time <b>“Activate”</b> email from FormSubmit: open it and click Activate, and from then on every enquiry is emailed to all addresses above. Check Spam the first time and mark it “Not spam”.<% } else { %>Sending from your own Gmail using the saved App Password.<% } %></p>
+  <details style="margin:6px 0 16px"><summary style="cursor:pointer;color:var(--text-2);font-size:.86rem">Advanced: send from your own Gmail instead (optional)</summary>
+    <div class="two" style="margin-top:12px">
+      <label>Gmail address<input name="user" type="email" value="<%= mail.user %>" maxlength="120" placeholder="enquiryhannahherbs@gmail.com" autocomplete="off"></label>
+      <label>Gmail App Password<input name="pass" type="password" maxlength="64" autocomplete="new-password" placeholder="<%= mail.hasPass ? 'Saved ✓ (leave empty to keep)' : 'Optional' %>"></label>
+    </div>
+    <% if (mail.hasPass) { %><label class="reset" style="margin:0 0 8px"><input type="checkbox" name="clearPass"> Remove saved password (go back to FormSubmit)</label><% } %>
+  </details>
+  <button class="btn solid">Save email settings</button>
+</form>
+<form method="post" action="/admin/settings/mail/test" style="margin-top:-8px">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <button class="btn ghost-btn">Send test email</button>
+</form>
+<%- include('foot') %>

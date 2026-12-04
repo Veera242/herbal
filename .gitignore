@@ -1,0 +1,10 @@
+node_modules/
+data/*.json
+data/.secret
+public/uploads/*
+!public/uploads/.gitkeep
+public/herbal/
+data/*.tmp
+.env
+*.log
+.DS_Store

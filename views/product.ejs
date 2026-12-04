@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+<section class="wrap block split detail top-align">
+  <div class="shot"><img src="<%= product.image %>" alt="<%= product.name %>"></div>
+  <div>
+    <p class="crumbs"><a href="/">Home</a> / <a href="/products">Products</a> / <a href="/products?category=<%= encodeURIComponent(product.category) %>"><%= product.category %></a></p>
+    <span class="eyebrow"><%= product.category %></span>
+    <h1 style="font-size:clamp(2.3rem,4.5vw,3.6rem)"><%= product.name %></h1>
+    <% const per = /^per\s+/i.test(product.size || '') ? product.size.replace(/^per\s+/i, '') : (product.size || ''); %>
+    <% if (product.price > 0) { %>
+    <div class="cost cost-big"><small>Starting price</small><div><strong><%= money(product.price) %></strong><% if (per) { %><span>/ <%= per %></span><% } %><% if (product.mrp > product.price) { %><s><%= money(product.mrp) %></s><% } %></div></div>
+    <% } else { %>
+    <div class="cost cost-big"><small>Wholesale price</small><div><strong class="on-request">Price on request</strong></div></div>
+    <% } %>
+    <div class="desc"><%- renderDesc(product.description || product.short) %></div>
+    <ul class="specs">
+      <li><span>Category</span><b><%= product.category %></b></li>
+      <li><span>Price basis</span><b><%= product.size %></b></li>
+      <li><span>Availability</span><b><%= product.inStock ? 'In stock' : 'Out of stock' %></b></li>
+      <li><span>Pricing</span><b>Quotation on your quantity</b></li>
+    </ul>
+    <% if (product.inStock) { %>
+      <div class="buy"><%- include('partials/enquire', { item: product }) %></div>
+    <% } else { %>
+      <div class="actions"><a class="btn" target="_blank" rel="noopener" href="<%= wa('Hello, when will ' + product.name + ' be available again?') %>">Out of stock. Ask on WhatsApp</a></div>
+    <% } %>
+  </div>
+</section>
+<% if (related.length) { %>
+<section class="wrap block" style="padding-top:0"><div class="head"><span class="eyebrow">Same category</span><h2>You may also <em>need</em></h2></div>
+  <div class="grid"><% related.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
+</section>
+<% } %>
+<%- include('partials/foot') %>

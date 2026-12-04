@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<% const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }); %>
+<section class="page-head">
+  <img src="/img/site/about-1.jpg" alt="">
+  <div class="wrap"><span class="eyebrow">Our blog</span><h1>Notes from the herb store</h1><p>Guides on herbal raw materials, pooja essentials and buying in bulk.</p></div>
+</section>
+<section class="wrap block">
+  <% if (!posts.length) { %>
+    <div class="empty"><h3>Articles are coming soon</h3><p>Meanwhile, browse our products or send us an enquiry.</p><a class="btn solid" href="/products">View products</a></div>
+  <% } else { %>
+    <div class="post-grid blog-cards">
+      <% posts.forEach((p, i) => { %><%- include('partials/post-card', { p, lead: false }) %><% }) %>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

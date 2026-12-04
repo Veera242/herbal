@@ -1,0 +1,72 @@
+</main>
+<footer>
+  <div class="wrap cols">
+    <div>
+      <a class="logo" href="/">
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="20" stroke="#b8935a"/><path d="M21 31c0-9 4-15 10-18-1 9-4 15-10 18Z" fill="#dcc196"/><path d="M21 31c0-7-3-12-9-15 0 8 3 13 9 15Z" fill="#8fae95"/><path d="M21 31V18" stroke="#b8935a" stroke-linecap="round"/></svg>
+        <span><strong><%= s.brand %></strong></span>
+      </a>
+      <p class="about"><%= s.tagline %>. Herbal raw materials, powders, botanicals and pooja essentials for retailers, manufacturers and bulk buyers.</p>
+      <% const socials = [['facebook', 'Facebook', '<path d="M14 8.5V6.8c0-.8.5-1.3 1.3-1.3H17V2.6h-2.6C11.8 2.6 10.7 4.4 10.7 6.7v1.8H8.5v3h2.2v9.9H14v-9.9h2.6l.4-3H14Z" fill="currentColor"/>'], ['instagram', 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/>'], ['youtube', 'YouTube', '<path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8ZM10 15.1V8.9l5.2 3.1-5.2 3.1Z" fill="currentColor"/>']]; %>
+      <div class="social"><% socials.forEach(([k, label, svg]) => { %><% if (s[k]) { %><a href="<%= s[k] %>" target="_blank" rel="noopener" aria-label="<%= s.brand %> on <%= label %>" title="<%= label %>"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><%- svg %></svg></a><% } else { %><a class="soon" role="link" aria-disabled="true" aria-label="<%= label %> (link coming soon)" title="<%= label %>: link coming soon"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><%- svg %></svg></a><% } %><% }) %></div>
+    </div>
+    <div><h4>Explore</h4><a href="/">Home</a><a href="/products">Products</a><a href="/about">About Us</a><a href="/blog">Blog</a><a href="/contact">Contact</a></div>
+    <div><h4>Categories</h4><% (typeof cats !== 'undefined' ? cats : []).forEach(c => { %><a href="/products?category=<%= encodeURIComponent(c) %>"><%= c %></a><% }) %></div>
+    <div class="reach"><h4>Reach us</h4><a class="reach-item" href="<%= mapUrl %>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><%= s.address %></span></a><a class="reach-item" href="<%= tel %>"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span><%= s.phone %></span></a><a class="reach-item" href="mailto:<%= s.email %>"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><%= s.email %></span></a><% if (s.hours) { %><p class="reach-item"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><%= s.hours %></span></p><% } %></div>
+  </div>
+  <div class="wrap legal"><span>© <%= new Date().getFullYear() %> <%= s.brand %>. All rights reserved.</span><span class="powered">Powered by <b>NJN Traders</b></span></div>
+</footer>
+
+<a class="enq-float" href="/contact" aria-haspopup="dialog" data-product="<%= typeof product !== 'undefined' && product ? product.name : '' %>" data-auto="<%= path === '/contact' ? 'no' : 'yes' %>">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+  <span class="enq-label">Send enquiry</span>
+</a>
+<dialog class="enq-modal" aria-labelledby="enq-title">
+  <div class="enq-shell">
+    <aside class="enq-visual" aria-hidden="true">
+      <img src="<%= typeof product !== 'undefined' && product && product.image && !/placeholder/.test(product.image) ? product.image : '/img/site/about-1.jpg' %>" alt="" loading="lazy">
+      <div class="enq-visual-copy">
+        <span class="enq-brand"><svg width="30" height="30" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="20" stroke="#dcc196"/><path d="M21 31c0-9 4-15 10-18-1 9-4 15-10 18Z" fill="#dcc196"/><path d="M21 31c0-7-3-12-9-15 0 8 3 13 9 15Z" fill="#8fae95"/><path d="M21 31V18" stroke="#dcc196" stroke-linecap="round"/></svg><%= s.brand %></span>
+        <p class="enq-visual-title"><%= typeof product !== 'undefined' && product ? product.name : 'Wholesale herbal & pooja materials' %></p>
+        <ul>
+          <li>Bulk quantities, packed to order</li>
+          <li>Quotation on your quantity</li>
+          <li>Talk directly to the supplier</li>
+        </ul>
+        <% if (s.phone) { %><a class="enq-call" href="<%= tel %>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><%= s.phone %></a><% } %>
+      </div>
+    </aside>
+    <form class="enq-form" method="post" action="/contact" novalidate>
+      <button type="button" class="enq-close" aria-label="Close">×</button>
+      <div class="enq-body">
+        <span class="eyebrow">Bulk enquiry</span>
+        <h3 id="enq-title">Request a <em>quotation</em></h3>
+        <p class="enq-sub">Tell us what you need. Our team will contact you with a quotation.</p>
+        <div class="enq-row">
+          <label>Name<input name="name" required maxlength="80" autocomplete="name" placeholder="Your name"></label>
+          <label>Phone<input name="phone" type="tel" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="+91"></label>
+        </div>
+        <label>Email (optional)<input name="email" type="email" maxlength="100" autocomplete="email" placeholder="you@example.com"></label>
+        <label>Products and quantity<textarea name="message" rows="3" required maxlength="1000" placeholder="Example: Black pepper, 50 kg"></textarea></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="source" value="Popup form">
+        <p class="enq-error" role="alert" hidden></p>
+        <button class="btn solid enq-send" type="submit">Send enquiry</button>
+        <p class="enq-note">Prefer chatting? <a href="<%= wa('Hello ' + s.brand + ', I would like a wholesale quotation.') %>" target="_blank" rel="noopener">Message us on WhatsApp</a></p>
+      </div>
+      <div class="enq-done" hidden>
+        <div class="enq-tick"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <h3>Thank you!</h3>
+        <p>We have received your enquiry and will contact you soon.</p>
+        <button type="button" class="btn solid enq-close-2">Close</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<a class="wa-float" href="<%= wa('Hello ' + s.brand + ', I would like a wholesale quotation.') %>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.3A9 9 0 1 0 12 3Z"/><path d="M8.8 8.3c-.5 3 3.900 7.400 6.900 6.900l.6-1.5-2-1-1 .9c-1.100-.4-2.500-1.800-2.900-2.900l.9-1-1-2z" fill="#fff"/></svg>
+</a>
+<script src="<%= asset('/js/site.js') %>"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+<section class="page-head">
+  <img src="<%= category ? catImg(category) : '/img/site/hero.jpg' %>" alt="">
+  <div class="wrap"><span class="eyebrow">Our range</span><h1><%= category || 'All products' %></h1><p>Prices shown are starting rates. Send an enquiry for a quotation on your quantity.</p></div>
+</section>
+<section class="wrap block">
+  <div class="filters">
+    <div class="chips">
+      <a href="/products" class="<%= category ? '' : 'on' %>">All</a>
+      <% categories.forEach(c => { %><a href="/products?category=<%= encodeURIComponent(c) %>" class="<%= c === category ? 'on' : '' %>"><%= c %></a><% }) %>
+    </div>
+    <form method="get" action="/products">
+      <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+      <input type="search" name="q" value="<%= q %>" placeholder="Search products" aria-label="Search products">
+    </form>
+  </div>
+  <% if (!products.length) { %><div class="empty"><h3>No products found</h3><p>Try another category, or send us an enquiry for what you need.</p><a class="btn solid" href="/contact">Send enquiry</a></div><% } %>
+  <div class="grid"><% products.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
+</section>
+<%- include('partials/foot') %>

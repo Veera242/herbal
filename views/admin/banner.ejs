@@ -1,0 +1,69 @@
+<%- include('head') %>
+<%
+  const D = {
+    heroEyebrow: s.tagline, heroTitle: 'Wholesale Herbal & *Pooja* Materials',
+    heroText: 'Quality herbal raw materials, roots, powders and traditional pooja essentials for retailers, manufacturers and bulk buyers.',
+    heroButton: 'Request Wholesale Quotation', ctaTitle: 'Looking for bulk quantities?',
+    ctaText: 'Tell us your product and required quantity. Our team will contact you with a quotation.'
+  };
+  const val = (k) => s[k] || '';
+%>
+<form method="post" enctype="multipart/form-data" action="/admin/banner">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+
+  <section class="card-a">
+    <header><div><h3>Home page banner</h3><p>The large image and heading at the top of the home page</p></div><a class="more" href="/" target="_blank" rel="noopener">View live →</a></header>
+    <div class="banner-preview" style="margin-bottom:24px">
+      <img id="hero-prev" src="<%= s.heroImage || '/img/site/hero.jpg' %>" alt="">
+      <small id="hero-eyebrow-prev"><%= s.heroEyebrow || D.heroEyebrow %></small>
+      <h2 id="hero-title-prev"><%- rich(s.heroTitle || D.heroTitle) %></h2>
+      <p id="hero-text-prev"><%= s.heroText || D.heroText %></p>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Small line above the heading<input name="heroEyebrow" maxlength="300" value="<%= val('heroEyebrow') %>" placeholder="<%= D.heroEyebrow %>" data-live="#hero-eyebrow-prev"></label>
+        <label>Heading<input name="heroTitle" maxlength="300" value="<%= val('heroTitle') %>" placeholder="<%= D.heroTitle %>" data-live="#hero-title-prev"></label>
+        <p class="hint">Wrap a word in *stars* to show it in gold italics, e.g. Wholesale Herbal &amp; *Pooja* Materials.</p>
+        <label>Text below the heading<textarea name="heroText" rows="3" maxlength="300" placeholder="<%= D.heroText %>" data-live="#hero-text-prev"><%= val('heroText') %></textarea></label>
+        <label>Button text<input name="heroButton" maxlength="60" value="<%= val('heroButton') %>" placeholder="<%= D.heroButton %>"></label>
+        <p class="hint">Leave a field empty to use the default text shown in grey.</p>
+      </div>
+      <div>
+        <label class="drop wide">
+          <img src="<%= s.heroImage || '/img/site/hero.jpg' %>" alt="Banner image preview">
+          <span>Change banner image</span>
+          <input name="heroImage" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#hero-prev">
+        </label>
+        <p class="hint" style="margin-top:10px"><% if (s.heroImage) { %>Your uploaded photo is shown on the home page.<% } else { %>Now showing: a moving collage of your product photos. Upload a photo here only if you want one fixed image instead.<% } %> Wide photo, at least 1600 px across. JPG, PNG or WEBP up to 5 MB.</p>
+        <% if (s.heroImage) { %><label class="reset"><input type="checkbox" name="resetHero"> Go back to the product photo collage</label><% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card-a">
+    <header><div><h3>Bulk enquiry banner</h3><p>The “Looking for bulk quantities?” section near the bottom of the home page</p></div></header>
+    <div class="banner-preview" style="margin-bottom:24px;min-height:200px">
+      <img id="cta-prev" src="<%= s.ctaImage || '/img/site/cta.jpg' %>" alt="">
+      <small>Bulk enquiry</small>
+      <h2 id="cta-title-prev"><%- rich(s.ctaTitle || D.ctaTitle) %></h2>
+      <p id="cta-text-prev"><%= s.ctaText || D.ctaText %></p>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Heading<input name="ctaTitle" maxlength="300" value="<%= val('ctaTitle') %>" placeholder="<%= D.ctaTitle %>" data-live="#cta-title-prev"></label>
+        <label>Text<textarea name="ctaText" rows="3" maxlength="300" placeholder="<%= D.ctaText %>" data-live="#cta-text-prev"><%= val('ctaText') %></textarea></label>
+      </div>
+      <div>
+        <label class="drop wide">
+          <img src="<%= s.ctaImage || '/img/site/cta.jpg' %>" alt="Bulk enquiry image preview">
+          <span>Change image</span>
+          <input name="ctaImage" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#cta-prev">
+        </label>
+        <% if (s.ctaImage) { %><label class="reset"><input type="checkbox" name="resetCta"> Go back to the default image</label><% } %>
+      </div>
+    </div>
+  </section>
+
+  <div class="form-actions"><button class="btn solid">Save banners</button></div>
+</form>
+<%- include('foot') %>

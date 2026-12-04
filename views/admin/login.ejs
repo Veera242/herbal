@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Admin login</title>
+<link rel="stylesheet" href="/fonts/cormorant-garamond/600.css"><link rel="stylesheet" href="/fonts/jost/300.css"><link rel="stylesheet" href="/fonts/jost/500.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#173326">
+<link rel="stylesheet" href="<%= asset('/css/site.css') %>"><link rel="stylesheet" href="<%= asset('/css/admin.css') %>"></head>
+<body class="login">
+<form class="panel" method="post" action="/admin/login">
+  <svg width="46" height="46" viewBox="0 0 42 42" fill="none" aria-hidden="true" style="margin-bottom:14px"><circle cx="21" cy="21" r="20" stroke="#b8935a"/><path d="M21 31c0-9 4-15 10-18-1 9-4 15-10 18Z" fill="#173326"/><path d="M21 31c0-7-3-12-9-15 0 8 3 13 9 15Z" fill="#2f5a43"/><path d="M21 31V18" stroke="#b8935a" stroke-linecap="round"/></svg>
+  <h2><%= s.brand %></h2><p style="color:var(--muted);margin-top:-6px">Sign in to the admin panel</p>
+  <% if (error) { %><p class="note err"><%= error %></p><% } %>
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <label>Username<input name="username" required autocomplete="username"></label>
+  <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="btn solid" style="width:100%">Log in</button>
+</form>
+</body></html>

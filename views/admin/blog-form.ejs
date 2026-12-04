@@ -1,0 +1,39 @@
+<%- include('head') %>
+<% const p = post || { title: '', slug: '', excerpt: '', content: '', image: '', date: new Date().toISOString().slice(0, 10), published: true }; %>
+<form method="post" enctype="multipart/form-data" action="/admin/blog<%= post ? '/' + p.id : '' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <div class="form-grid">
+    <div>
+      <section class="card-a">
+        <header><div><h3>Article</h3><p>Write in plain text. Simple marks are shown below.</p></div></header>
+        <label>Title<input name="title" required maxlength="140" value="<%= p.title %>" placeholder="e.g. How samithu sticks are used in homam"></label>
+        <label>Short summary (shown on the blog list)<textarea name="excerpt" rows="2" maxlength="280" placeholder="One or two sentences."><%= p.excerpt %></textarea></label>
+        <label>Article text<textarea name="content" rows="18" required placeholder="Start writing…"><%= p.content %></textarea></label>
+        <div class="fmt-help">
+          <span><code>## Heading</code></span><span><code>### Small heading</code></span><span><code>**bold**</code></span><span><code>*italic*</code></span>
+          <span><code>- list item</code></span><span><code>1. numbered</code></span><span><code>&gt; quote</code></span><span><code>[text](https://link)</code></span>
+          <span>Blank line = new paragraph</span>
+        </div>
+      </section>
+    </div>
+    <div>
+      <section class="card-a">
+        <header><div><h3>Cover photo</h3><p>JPG, PNG or WEBP, up to 2 MB</p></div></header>
+        <label class="drop wide">
+          <img src="<%= p.image || '/img/site/hero.jpg' %>" alt="Cover preview" style="<%= p.image ? '' : 'opacity:.35' %>">
+          <span><%= p.image ? 'Change photo' : 'Upload photo' %></span>
+          <input name="image" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <% if (p.image) { %><label class="reset"><input type="checkbox" name="removeImage"> Remove cover photo</label><% } %>
+      </section>
+      <section class="card-a">
+        <header><div><h3>Publish</h3></div></header>
+        <label>Date<input name="date" type="date" value="<%= p.date %>"></label>
+        <label>Web address (optional)<input name="slug" maxlength="80" value="<%= p.slug %>" placeholder="made from the title"></label>
+        <div class="switches"><label class="switch"><span>Published<small>Turn off to keep it as a draft</small></span><input type="checkbox" name="published" <%= p.published ? 'checked' : '' %>></label></div>
+      </section>
+      <div class="form-actions"><button class="btn solid" style="flex:1">Save post</button><a class="btn ghost-btn" href="/admin/blog">Cancel</a></div>
+    </div>
+  </div>
+</form>
+<%- include('foot') %>

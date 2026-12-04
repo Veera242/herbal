@@ -1,0 +1,23 @@
+<%- include('head') %>
+<div class="grid-2">
+  <section class="card-a">
+    <header><div><h3>All categories</h3><p>Shown as tiles on the home page and filters on the Products page</p></div></header>
+    <div class="scroll"><table><thead><tr><th>Category</th><th class="num">Products</th><th></th></tr></thead><tbody>
+    <% categories.forEach((c) => { const n = products.filter((p) => p.category === c).length; %>
+      <tr><td><div class="pname"><img class="thumb" src="<%= catImg(c) %>" alt=""><b><%= c %></b></div></td><td class="num"><%= n %></td><td><div class="row-actions">
+        <a class="icon-btn" href="/products?category=<%= encodeURIComponent(c) %>" target="_blank" rel="noopener">View</a>
+        <form method="post" action="/admin/categories/delete" onsubmit="return confirm('Delete this category?')"><input type="hidden" name="_csrf" value="<%= csrf() %>"><input type="hidden" name="name" value="<%= c %>"><button class="icon-btn danger" <%= n ? 'disabled title="Move or delete its products first"' : '' %>>Delete</button></form>
+      </div></td></tr>
+    <% }) %>
+    </tbody></table></div>
+  </section>
+  <section class="card-a">
+    <header><div><h3>Add a category</h3><p>The tile image uses the first product in the category</p></div></header>
+    <form method="post" action="/admin/categories">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <label>Category name<input name="name" required maxlength="40" placeholder="e.g. Seeds & Spices"></label>
+      <button class="btn solid">Add category</button>
+    </form>
+  </section>
+</div>
+<%- include('foot') %>

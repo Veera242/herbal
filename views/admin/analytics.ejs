@@ -1,0 +1,74 @@
+<%- include('head') %>
+<%
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const lab = (k) => +k.slice(8) + ' ' + M[+k.slice(5, 7) - 1];
+  const delta = (cur, prev) => {
+    if (!prev && !cur) return '<span class="delta flat">–</span>';
+    if (!prev) return '<span class="delta up">New</span>';
+    const p = Math.round((cur - prev) / prev * 100);
+    return `<span class="delta ${p > 0 ? 'up' : p < 0 ? 'down' : 'flat'}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p}%</span>`;
+  };
+  const rate = (wa, views) => views ? Math.round(wa / views * 100) + '%' : '–';
+  const list = a.products.slice().sort((x, y) => y.stats.wa - x.stats.wa || y.stats.views - x.stats.views || x.name.localeCompare(y.name));
+  const maxV = Math.max(1, ...list.map((p) => p.stats.views));
+  const maxW = Math.max(1, ...list.map((p) => p.stats.wa));
+  const cats = a.categories.slice().sort((x, y) => y.wa - x.wa || y.views - x.views);
+  const maxC = Math.max(1, ...cats.map((c) => c.views));
+  const unit = (p) => (p.size || '').replace(/^per\s+/i, '');
+%>
+<div class="toolbar" style="justify-content:space-between">
+  <div class="seg">
+    <% [7, 30, 90].forEach((r) => { %><a href="/admin/analytics?range=<%= r %>" class="<%= r === range ? 'on' : '' %>">Last <%= r %> days</a><% }) %>
+  </div>
+  <small style="color:var(--text-2)">Counts real browsers only. No cookies or personal data are stored.</small>
+</div>
+
+<div class="tiles">
+  <div class="tile accent"><span>Website visits</span><strong><%= a.totals.visits.toLocaleString('en-IN') %></strong><small><%- delta(a.totals.visits, a.prev.visits) %> vs previous <%= range %> days</small></div>
+  <div class="tile"><span>Product views</span><strong><%= a.totals.views.toLocaleString('en-IN') %></strong><small><%- delta(a.totals.views, a.prev.views) %> vs previous <%= range %> days</small></div>
+  <div class="tile"><span>WhatsApp enquiries</span><strong><%= a.totals.wa.toLocaleString('en-IN') %></strong><small><%- delta(a.totals.wa, a.prev.wa) %> · <%= a.general %> general</small></div>
+  <div class="tile"><span>Enquiry rate</span><strong><%= rate(a.totals.wa - a.general, a.totals.views) %></strong><small>Product enquiries per product view</small></div>
+</div>
+
+<div class="grid-2 even" style="margin-bottom:24px">
+  <section class="card-a"><header><div><h3>Website visits per day</h3><p>Last <%= range %> days</p></div></header>
+    <%- include('chart', { rows: a.days.map((d) => ({ label: lab(d.key), value: d.visits })), metric: 'Visits' }) %></section>
+  <section class="card-a"><header><div><h3>WhatsApp enquiries per day</h3><p>Last <%= range %> days</p></div></header>
+    <%- include('chart', { rows: a.days.map((d) => ({ label: lab(d.key), value: d.wa })), metric: 'Enquiries' }) %></section>
+</div>
+
+<section class="card-a">
+  <header><div><h3>Product performance</h3><p>What customers look at and ask for · last <%= range %> days</p></div></header>
+  <div class="scroll"><table>
+    <thead><tr><th>Product</th><th>Views</th><th>WhatsApp enquiries</th><th class="num">Qty asked</th><th class="num">Enquiry rate</th></tr></thead>
+    <tbody><% list.forEach((p) => { %>
+      <tr>
+        <td><div class="pname"><img class="thumb" src="<%= p.image %>" alt=""><span><b><%= p.name %></b><small><%= p.category %></small></span></div></td>
+        <td><div class="meter"><i style="width:<%= Math.round(p.stats.views / maxV * 120) %>px;<%= p.stats.views ? '' : 'background:#d9d2c2' %>"></i><span><%= p.stats.views %></span></div></td>
+        <td><div class="meter"><i style="width:<%= Math.round(p.stats.wa / maxW * 120) %>px;<%= p.stats.wa ? '' : 'background:#d9d2c2' %>"></i><span><%= p.stats.wa %></span></div></td>
+        <td class="num"><%= p.stats.qty ? p.stats.qty.toLocaleString('en-IN') + ' ' + unit(p) : '–' %></td>
+        <td class="num"><%= rate(p.stats.wa, p.stats.views) %></td>
+      </tr>
+    <% }) %></tbody>
+  </table></div>
+</section>
+
+<div class="grid-2">
+  <section class="card-a">
+    <header><div><h3>Categories</h3><p>Product views and enquiries by category</p></div></header>
+    <div class="scroll"><table><thead><tr><th>Category</th><th>Views</th><th class="num">Enquiries</th></tr></thead><tbody>
+      <% cats.forEach((c) => { %><tr><td><%= c.name %></td><td><div class="meter"><i style="width:<%= Math.round(c.views / maxC * 120) %>px;<%= c.views ? '' : 'background:#d9d2c2' %>"></i><span><%= c.views %></span></div></td><td class="num"><%= c.wa %></td></tr><% }) %>
+    </tbody></table></div>
+  </section>
+  <section class="card-a">
+    <header><div><h3>How to read this</h3></div></header>
+    <ul style="padding-left:18px;color:var(--text-2);font-size:.9rem;display:grid;gap:8px">
+      <li><b>Views</b>: times a product page was opened.</li>
+      <li><b>WhatsApp enquiries</b>: taps on “Enquiry on WhatsApp”, with the quantity chosen.</li>
+      <li><b>Qty asked</b>: total quantity customers selected before tapping.</li>
+      <li><b>Enquiry rate</b>: enquiries ÷ views. High views but low rate can mean the price or photo needs a look.</li>
+      <li><b>General</b>: taps on the floating WhatsApp button or banner buttons (no product).</li>
+    </ul>
+  </section>
+</div>
+<%- include('foot') %>

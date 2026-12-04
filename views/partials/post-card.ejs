@@ -1,0 +1,18 @@
+<%
+  const d = new Date(p.date + 'T00:00:00');
+  const dateText = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  const mins = Math.max(1, Math.round(String(p.content || '').split(/\s+/).filter(Boolean).length / 200));
+%>
+<article class="post-card reveal<%= lead ? ' lead-post' : '' %>">
+  <a class="post-pic" href="/blog/<%= p.slug %>" aria-label="<%= p.title %>">
+    <img src="<%= p.image || '/img/site/hero.jpg' %>" alt="" loading="lazy">
+    <span class="post-date"><b><%= d.getDate() %></b><%= d.toLocaleDateString('en-IN', { month: 'short' }) %></span>
+  </a>
+  <div class="post-info">
+    <% if (lead) { %><span class="eyebrow"><%= typeof badge !== 'undefined' && badge ? badge : 'Latest article' %></span><% } %>
+    <span class="post-meta"><%= dateText %> · <%= mins %> min read</span>
+    <h2><a href="/blog/<%= p.slug %>"><%= p.title %></a></h2>
+    <% if (p.excerpt) { %><p><%= p.excerpt %></p><% } %>
+    <% if (lead) { %><a class="btn solid post-btn" href="/blog/<%= p.slug %>">Read article <span aria-hidden="true">→</span></a><% } else { %><a class="link" href="/blog/<%= p.slug %>">Read article →</a><% } %>
+  </div>
+</article>

@@ -1,0 +1,33 @@
+<%- include('head') %>
+<% const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); %>
+<section class="card-a">
+  <div class="toolbar">
+    <span style="color:var(--text-2);font-size:.9rem"><%= posts.length %> post<%= posts.length === 1 ? '' : 's' %> · <%= posts.filter((p) => p.published).length %> published</span>
+    <div class="toolbar-actions">
+      <a class="icon-btn" href="/blog" target="_blank" rel="noopener">View blog</a>
+      <a class="btn solid" href="/admin/blog/new" style="padding:10px 18px">+ New post</a>
+    </div>
+  </div>
+  <% if (!posts.length) { %>
+    <div class="empty-a"><p>No posts yet. Write your first article: guides, product stories, how to use pooja materials…</p><a class="btn solid" href="/admin/blog/new">+ Write a post</a></div>
+  <% } else { %>
+  <div class="scroll"><table class="blog-table">
+    <thead><tr><th>Post</th><th>Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% posts.forEach((p) => { %>
+      <tr>
+        <td><div class="pname"><img class="thumb" src="<%= p.image || '/img/site/hero.jpg' %>" alt=""><span><b><%= p.title %></b><small><%= p.excerpt %></small></span></div></td>
+        <td style="white-space:nowrap"><%= fmt(p.date) %></td>
+        <td><% if (p.published) { %><span class="status ok">Published</span><% } else { %><span class="status hid">Draft</span><% } %></td>
+        <td><div class="row-actions">
+          <% if (p.published) { %><a class="icon-btn" href="/blog/<%= p.slug %>" target="_blank" rel="noopener">View</a><% } %>
+          <a class="icon-btn" href="/admin/blog/<%= p.id %>/edit">Edit</a>
+          <form method="post" action="/admin/blog/<%= p.id %>/delete" onsubmit="return confirm('Delete this post?')"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="icon-btn danger">Delete</button></form>
+        </div></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('foot') %>

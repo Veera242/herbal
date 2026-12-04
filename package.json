@@ -1,0 +1,28 @@
+{
+  "name": "herbal-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Herbal products store with WhatsApp ordering and admin panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset-password": "node reset-password.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/jost": "^5.3.0",
+    "bcryptjs": "^3.0.3",
+    "ejs": "^7.0.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.3"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

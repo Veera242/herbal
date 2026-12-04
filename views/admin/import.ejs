@@ -1,0 +1,91 @@
+<%- include('head') %>
+<%
+  const yn = (v) => (v ? 'Yes' : 'No');
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DEF = { size: 'per kg', featured: false, inStock: true, visible: true };
+  // Blank cell: an update keeps the current value; a new product gets the default.
+  const val = (r, k, f) => r.data[k] !== undefined && r.data[k] !== null ? esc(f(r.data[k]))
+    : r.action === 'update' ? '<span class="keep">no change</span>' : esc(f(DEF[k]));
+  const n = pending ? {
+    add: pending.rows.filter((r) => r.action === 'new').length,
+    upd: pending.rows.filter((r) => r.action === 'update').length,
+    bad: pending.rows.filter((r) => r.action === 'skip').length
+  } : null;
+%>
+<% if (!pending) { %>
+<div class="grid-2 even">
+  <section class="card-a">
+    <header><div><h3><span class="step">1</span> Get the Excel file</h3><p>One product per row. Name and Category are required; leave Price empty for “Price on request”.</p></div></header>
+    <div class="dl-list">
+      <a class="dl" href="/admin/products/template.xlsx">
+        <span class="dl-ico">XLSX</span>
+        <span><b>Download blank template</b><small>Columns, a sample row and a “How to use” sheet</small></span>
+      </a>
+      <a class="dl" href="/admin/products/export.xlsx">
+        <span class="dl-ico">XLSX</span>
+        <span><b>Export current products (<%= count %>)</b><small>Edit prices or details, then upload the same file back</small></span>
+      </a>
+    </div>
+    <ul class="mini-help">
+      <li>Rows with an <b>ID</b> update that product. Rows without one are matched by <b>name</b>, otherwise added as new.</li>
+      <li>New categories are created automatically.</li>
+      <li>Photos: paste an <b>https://</b> image link, or leave empty and add photos later in Edit product.</li>
+      <li>Uploads never delete products.</li>
+    </ul>
+  </section>
+  <form class="card-a" method="post" action="/admin/products/import" enctype="multipart/form-data">
+    <header><div><h3><span class="step">2</span> Upload your file</h3><p>.xlsx or .csv, up to <%= max %> products and 5 MB</p></div></header>
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <label class="drop sheet-drop">
+      <span class="sheet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 12l6 6M15 12l-6 6"/></svg></span>
+      <b class="file-name">Click to choose a file</b>
+      <small>or drag it here</small>
+      <input name="file" type="file" required accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+    </label>
+    <button class="btn solid" style="width:100%;margin-top:16px">Upload and preview</button>
+    <p class="hint" style="margin:12px 0 0">You will see a preview first. Nothing is saved until you click “Import”.</p>
+  </form>
+</div>
+<% } else { %>
+<section class="card-a">
+  <header>
+    <div><h3>Preview: <%= pending.file %></h3><p>Check the rows below. Nothing has been saved yet.</p></div>
+    <form method="post" action="/admin/products/import/cancel"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="icon-btn">Upload a different file</button></form>
+  </header>
+  <% pending.fileErrors.forEach((e) => { %><p class="note err"><%= e %></p><% }) %>
+  <% if (pending.rows.length) { %>
+  <div class="tiles" style="margin-bottom:18px">
+    <div class="tile"><span>New products</span><strong><%= n.add %></strong><small>will be added</small></div>
+    <div class="tile"><span>Updates</span><strong><%= n.upd %></strong><small>existing products changed</small></div>
+    <div class="tile"><span>Rows with errors</span><strong style="<%= n.bad ? 'color:#9a3a24' : '' %>"><%= n.bad %></strong><small><%= n.bad ? 'will be skipped' : 'all rows are fine' %></small></div>
+    <div class="tile"><span>New categories</span><strong><%= pending.newCats.length %></strong><small><%= pending.newCats.length ? pending.newCats.join(', ') : 'none' %></small></div>
+  </div>
+  <div class="scroll"><table class="preview-table">
+    <thead><tr><th>Line</th><th>Status</th><th>Name</th><th>Category</th><th class="num">Price</th><th>Unit</th><th>Home</th><th>Stock</th><th>Visible</th><th>Problems</th></tr></thead>
+    <tbody>
+    <% pending.rows.forEach((r) => { %>
+      <tr class="<%= r.action === 'skip' ? 'row-bad' : '' %>">
+        <td><%= r.line %></td>
+        <td><% if (r.action === 'new') { %><span class="status ok">New</span><% } else if (r.action === 'update') { %><span class="status upd">Update</span><% } else { %><span class="status off">Skip</span><% } %></td>
+        <td><b style="font-weight:500"><%= r.data.name || '—' %></b><% if (r.data.image) { %><br><small style="color:var(--text-2)">with photo link</small><% } %></td>
+        <td><%= r.data.category || '—' %></td>
+        <td class="num"><%- r.data.price > 0 ? esc(money(r.data.price)) : r.data.price === 0 ? 'On request' : r.action === 'update' ? '<span class="keep">no change</span>' : 'On request' %></td>
+        <td><%- val(r, 'size', (v) => v) %></td>
+        <td><%- val(r, 'featured', yn) %></td>
+        <td><%- val(r, 'inStock', yn) %></td>
+        <td><%- val(r, 'visible', yn) %></td>
+        <td class="problems"><%= r.errors.join('; ') %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <form method="post" action="/admin/products/import/confirm" class="form-actions" style="margin-top:20px">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <button class="btn solid" <%= n.add + n.upd ? '' : 'disabled' %>>Import <%= n.add + n.upd %> product<%= n.add + n.upd === 1 ? '' : 's' %></button>
+    <a class="btn ghost-btn" href="/admin/products">Back to products</a>
+  </form>
+  <% if (n.bad) { %><p class="hint" style="margin-top:12px">Rows marked Skip are not imported. Fix them in Excel and upload again, or import the good rows now.</p><% } %>
+  <% } %>
+</section>
+<% } %>
+<%- include('foot') %>

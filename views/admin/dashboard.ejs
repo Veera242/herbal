@@ -1,0 +1,88 @@
+<%- include('head') %>
+<%
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const lab = (k) => +k.slice(8) + ' ' + M[+k.slice(5, 7) - 1];
+  const delta = (cur, prev) => {
+    if (!prev && !cur) return '<span class="delta flat">–</span>';
+    if (!prev) return '<span class="delta up">New</span>';
+    const p = Math.round((cur - prev) / prev * 100);
+    return `<span class="delta ${p > 0 ? 'up' : p < 0 ? 'down' : 'flat'}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p}%</span>`;
+  };
+  const newEnq = enquiries.filter((e) => !e.done).length;
+  const top = a.products.filter((p) => p.stats.views || p.stats.wa).sort((x, y) => y.stats.wa - x.stats.wa || y.stats.views - x.stats.views).slice(0, 6);
+  const topMax = Math.max(1, ...top.map((p) => p.stats.wa));
+  const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+%>
+<div class="tiles">
+  <div class="tile accent"><span>Website visits</span><strong><%= a.totals.visits.toLocaleString('en-IN') %></strong><small><%- delta(a.totals.visits, a.prev.visits) %> vs previous 30 days</small></div>
+  <div class="tile"><span>Product views</span><strong><%= a.totals.views.toLocaleString('en-IN') %></strong><small><%- delta(a.totals.views, a.prev.views) %> vs previous 30 days</small></div>
+  <div class="tile"><span>WhatsApp enquiries</span><strong><%= a.totals.wa.toLocaleString('en-IN') %></strong><small><%- delta(a.totals.wa, a.prev.wa) %> vs previous 30 days</small></div>
+  <div class="tile"><span>New form enquiries</span><strong><%= newEnq %></strong><small><%= enquiries.length %> received in total</small></div>
+</div>
+
+<div class="grid-2 even" style="margin-bottom:24px">
+  <section class="card-a">
+    <header><div><h3>Website visits</h3><p>Last 14 days</p></div><a class="more" href="/admin/analytics">Analytics →</a></header>
+    <%- include('chart', { rows: trend.days.map((d) => ({ label: lab(d.key), value: d.visits })), metric: 'Visits' }) %>
+  </section>
+  <section class="card-a">
+    <header><div><h3>WhatsApp enquiries</h3><p>Last 14 days · clicks on “Enquiry on WhatsApp”</p></div><a class="more" href="/admin/enquiries?tab=whatsapp">Log →</a></header>
+    <%- include('chart', { rows: trend.days.map((d) => ({ label: lab(d.key), value: d.wa })), metric: 'Enquiries' }) %>
+  </section>
+</div>
+
+<div class="grid-2" style="margin-bottom:24px">
+  <section class="card-a">
+    <header><div><h3>Most wanted products</h3><p>Last 30 days · ranked by WhatsApp enquiries, then views</p></div><a class="more" href="/admin/analytics">All products →</a></header>
+    <% if (!top.length) { %><p class="empty-a">No product activity yet. Data appears here as customers view products and send enquiries.</p><% } else { %>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Product</th><th class="num">Views</th><th>Enquiries</th><th class="num">Qty asked</th></tr></thead>
+      <tbody><% top.forEach((p, i) => { %>
+        <tr>
+          <td><span class="rank"><%= i + 1 %></span></td>
+          <td><div class="pname"><img class="thumb" src="<%= p.image %>" alt=""><span><b><%= p.name %></b><small><%= p.category %></small></span></div></td>
+          <td class="num"><%= p.stats.views %></td>
+          <td><div class="meter"><i style="width:<%= Math.round(p.stats.wa / topMax * 110) %>px"></i><span><%= p.stats.wa %></span></div></td>
+          <td class="num"><%= p.stats.qty ? p.stats.qty.toLocaleString('en-IN') + ' ' + (p.size || '').replace(/^per\s+/i, '') : '–' %></td>
+        </tr>
+      <% }) %></tbody>
+    </table></div>
+    <% } %>
+  </section>
+  <section class="card-a">
+    <header><div><h3>Catalogue</h3><p>At a glance</p></div><a class="more" href="/admin/products">Manage →</a></header>
+    <table><tbody>
+      <tr><td>Products</td><td class="num"><b><%= products.length %></b></td></tr>
+      <tr><td>Categories</td><td class="num"><b><%= categories.length %></b></td></tr>
+      <tr><td>Shown on home page</td><td class="num"><b><%= products.filter((p) => p.featured && p.visible).length %></b></td></tr>
+      <tr><td><span class="status off">Out of stock</span></td><td class="num"><b><%= products.filter((p) => !p.inStock).length %></b></td></tr>
+      <tr><td><span class="status hid">Hidden</span></td><td class="num"><b><%= products.filter((p) => !p.visible).length %></b></td></tr>
+    </tbody></table>
+    <div class="form-actions" style="margin-top:18px"><a class="btn solid" href="/admin/products/new">+ Add product</a><a class="btn ghost-btn" href="/admin/banner">Change banner</a></div>
+  </section>
+</div>
+
+<div class="grid-2 even">
+  <section class="card-a">
+    <header><div><h3>Latest form enquiries</h3><p>From the Contact page</p></div><a class="more" href="/admin/enquiries">All →</a></header>
+    <% if (!enquiries.length) { %><p class="empty-a">No enquiries yet.</p><% } %>
+    <% enquiries.slice(0, 4).forEach((e) => { %>
+      <div class="enq <%= e.done ? 'done' : '' %>" style="grid-template-columns:auto 1fr">
+        <div class="avatar"><%= (e.name[0] || '?').toUpperCase() %></div>
+        <div><b><%= e.name %></b> <span class="meta">· <%= e.phone %> · <%= ago(e.date) %></span><p class="meta" style="margin-top:4px"><%= e.message.slice(0, 110) %><%= e.message.length > 110 ? '…' : '' %></p></div>
+      </div>
+    <% }) %>
+  </section>
+  <section class="card-a">
+    <header><div><h3>Latest WhatsApp enquiries</h3><p>Product and quantity chosen before tapping the button</p></div><a class="more" href="/admin/enquiries?tab=whatsapp">All →</a></header>
+    <% if (!a.leads.length) { %><p class="empty-a">No WhatsApp enquiries in the last 30 days.</p><% } else { %>
+    <table><tbody>
+      <% a.leads.slice(0, 6).forEach((l) => { %>
+        <tr><td><b style="font-weight:500"><%= l.name %></b></td><td class="num"><%= l.qty ? l.qty.toLocaleString('en-IN') + ' ' + l.unit : '–' %></td><td class="num meta" style="color:var(--text-2)"><%= ago(l.date) %></td></tr>
+      <% }) %>
+    </tbody></table>
+    <% } %>
+    <p class="hint" style="margin:14px 0 0">The chat itself happens in WhatsApp; this shows what customers asked about.</p>
+  </section>
+</div>
+<%- include('foot') %>
