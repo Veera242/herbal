@@ -164,6 +164,17 @@ details.table-view table{margin-top:10px}
 .fmt-help code{background:var(--sand);border-radius:6px;padding:2px 7px;font-size:.78rem;color:var(--forest)}
 .blog-table .pname small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:420px}
 
+/* Social media settings */
+.social-rows{display:grid;gap:12px;margin-bottom:14px}
+.social-row{display:grid;grid-template-columns:44px 1fr auto auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.social-row label{margin:0;display:grid;gap:4px}
+.social-row label span{font-weight:500;color:var(--forest);font-size:.88rem}
+.social-row small{color:var(--text-2);font-weight:400}
+.social-row input{margin:0}
+.social-row .ph{visibility:hidden}
+.social-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--forest);color:var(--gold-2)}
+@media(max-width:620px){.social-row{grid-template-columns:44px 1fr}.social-row .status,.social-row .icon-btn{grid-column:2}.social-row .ph{display:none}}
+
 /* Enquiries */
 .enq{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:start;padding:20px 0;border-bottom:1px solid var(--grid)}
 .enq:last-child{border-bottom:0}

@@ -266,6 +266,17 @@ router.get('/settings', (req, res) => {
   const c = mailer.config();
   res.render('admin/settings', { title: 'Settings', mail: { to: c.to, user: c.user, hasPass: !!c.pass, fromEnv: !!process.env.SMTP_PASS, ready: mailer.ready(), method: mailer.method() } });
 });
+router.post('/settings/social', checkCsrf, (req, res) => {
+  const s = store.db.settings;
+  for (const p of require('../lib/social')) {
+    let v = clean(req.body[p.key], 300);
+    if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, ''); // allow "instagram.com/name"
+    if (v && !/^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v)) return flash(req, res, '/admin/settings#social', `The ${p.label} link does not look like a web address.`);
+    s[p.key] = v;
+  }
+  store.save();
+  flash(req, res, '/admin/settings#social', 'Social links saved. The footer icons now open your pages.');
+});
 router.post('/settings/mail', checkCsrf, (req, res) => {
   const m = (store.db.settings.mail ||= {});
   const to = mailer.recipients(req.body.to);
@@ -294,11 +305,6 @@ router.post('/settings', checkCsrf, (req, res) => {
   const whatsapp = clean(req.body.whatsapp, 20).replace(/\D/g, '');
   if (whatsapp.length < 11) return flash(req, res, '/admin/settings', 'WhatsApp number needs the country code, e.g. 91XXXXXXXXXX.');
   for (const k of ['brand', 'tagline', 'phone', 'email', 'address', 'hours', 'announcement']) s[k] = clean(req.body[k]);
-  for (const k of ['facebook', 'instagram', 'youtube']) {
-    const v = clean(req.body[k], 300);
-    if (v && !/^https:\/\/[^\s"'<>]+$/i.test(v)) return flash(req, res, '/admin/settings', `The ${k[0].toUpperCase() + k.slice(1)} link must start with https://`);
-    s[k] = v;
-  }
   s.whatsapp = whatsapp;
   store.save();
   flash(req, res, '/admin/settings', 'Settings saved.');

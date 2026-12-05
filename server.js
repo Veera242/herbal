@@ -38,6 +38,7 @@ app.use((req, res, next) => {
   res.locals.s = store.db.settings;
   res.locals.path = req.path;
   res.locals.cats = store.db.categories;
+  res.locals.socialPlatforms = require('./lib/social');
   res.locals.renderDesc = require('./lib/desc').renderDescription;
   // FormSubmit relay settings for the browser (only when no Gmail App Password is configured).
   res.locals.mailRelay = (() => { const m = require('./lib/mailer'); if (m.method() !== 'formsubmit') return ''; const to = m.recipients(m.config().to); return to.length ? to[0] + '|' + to.slice(1).join(',') : ''; })();

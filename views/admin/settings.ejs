@@ -9,12 +9,6 @@
     <% }) %>
     </div>
     <label>Address<input name="address" value="<%= s.address %>" maxlength="200"></label>
-    <div class="three">
-      <label>Facebook page link<input name="facebook" value="<%= s.facebook || '' %>" maxlength="300" placeholder="https://facebook.com/…"></label>
-      <label>Instagram link<input name="instagram" value="<%= s.instagram || '' %>" maxlength="300" placeholder="https://instagram.com/…"></label>
-      <label>YouTube channel link<input name="youtube" value="<%= s.youtube || '' %>" maxlength="300" placeholder="https://youtube.com/@…"></label>
-    </div>
-    <p class="hint" style="margin-top:-6px">The Facebook, Instagram and YouTube icons are always shown in the website footer; each one opens your page once its link is filled in here.</p>
     <label>Announcement bar (leave empty to hide)<input name="announcement" value="<%= s.announcement %>" maxlength="200"></label>
     <p class="hint">WhatsApp example: 919876543210 (91 + your 10-digit number). All enquiry buttons open this number.</p>
     <button class="btn solid">Save settings</button>
@@ -27,6 +21,24 @@
     <button class="btn solid">Change password</button>
   </form>
 </div>
+<form id="social" class="card-a" method="post" action="/admin/settings/social" style="margin-top:24px">
+  <header><div><h3>Social media</h3><p>Links for the icons in the website footer. Paste the full address of your page.</p></div>
+    <span class="status <%= socialPlatforms.some((p) => s[p.key]) ? 'ok' : 'hid' %>"><%= socialPlatforms.filter((p) => s[p.key]).length %> linked</span></header>
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <div class="social-rows">
+    <% socialPlatforms.forEach((p) => { const v = s[p.key] || ''; %>
+    <div class="social-row">
+      <span class="social-ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><%- p.svg %></svg></span>
+      <label><span><%= p.label %> <% if (!p.core) { %><small>(optional)</small><% } %></span>
+        <input name="<%= p.key %>" type="url" inputmode="url" value="<%= v %>" maxlength="300" placeholder="<%= p.placeholder %>"></label>
+      <span class="status <%= v ? 'ok' : 'hid' %>"><%= v ? 'Linked' : 'Not set' %></span>
+      <% if (v) { %><a class="icon-btn" href="<%= v %>" target="_blank" rel="noopener">Open</a><% } else { %><span class="icon-btn ph" aria-hidden="true">Open</span><% } %>
+    </div>
+    <% }) %>
+  </div>
+  <p class="hint">Facebook, Instagram and YouTube always show in the footer (as “link coming soon” until set). LinkedIn, X and Pinterest show only after you add their link. Leave a box empty to remove a link.</p>
+  <button class="btn solid">Save social links</button>
+</form>
 <form id="mail" class="card-a" method="post" action="/admin/settings/mail" style="margin-top:24px">
   <header><div><h3>Email notifications</h3><p>Every enquiry from the Contact page and the popup form is emailed to these addresses.</p></div>
     <span class="status ok"><%= mail.method === 'smtp' ? 'Sending via Gmail' : 'Sending via FormSubmit' %></span></header>
