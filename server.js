@@ -18,8 +18,16 @@ app.use((req, res, next) => {
 // Uploaded photos (may live outside public/ when DATA_DIR/UPLOADS_DIR is set).
 app.use('/uploads', express.static(require('./lib/paths').UPLOADS_DIR));
 app.use(express.static(path.join(__dirname, 'public')));
-for (const f of ['cormorant-garamond', 'jost'])
+const INDIC = ['noto-sans-tamil', 'noto-sans-malayalam', 'noto-sans-telugu', 'noto-sans-devanagari'];
+for (const f of ['cormorant-garamond', 'jost', ...INDIC])
   app.use('/fonts/' + f, express.static(path.join(__dirname, 'node_modules', '@fontsource', f)));
+// Tamil, Malayalam, Telugu and Hindi text (e.g. regional names in product descriptions) in fonts
+// that match Jost, instead of each device's own fonts. One stylesheet; each font file is only
+// downloaded by the browser when a page actually contains that script (unicode-range).
+const indicCss = INDIC.flatMap((f) => ['300', '500'].map((w) =>
+  require('fs').readFileSync(path.join(__dirname, 'node_modules', '@fontsource', f, w + '.css'), 'utf8')
+    .replace(/url\(\.\/files\//g, `url(/fonts/${f}/files/`))).join('\n');
+app.get('/fonts/indic.css', (req, res) => res.type('css').set('Cache-Control', 'public, max-age=604800').send(indicCss));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
 // Default memory session store: fine for one small server; admin must sign in again after a restart.
 app.use(session({

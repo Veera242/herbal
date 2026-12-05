@@ -70,7 +70,7 @@
     <% categories.forEach((c, i) => { %>
     <a class="cat reveal" style="transition-delay:<%= i * 90 %>ms" href="/products?category=<%= encodeURIComponent(c) %>">
       <img src="<%= catImg(c) %>" alt="" loading="lazy">
-      <div><small><%= counts[c] || 0 %> products</small><h3><%= c %></h3><em>Explore range →</em></div>
+      <div><small><%= counts[c] || 0 %> products</small><h3><%= c %></h3><em>Explore range&nbsp;<svg class="arr" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></div>
     </a>
     <% }) %>
   </div>
@@ -100,7 +100,7 @@
     <p>A few of the items we supply most often. Tap any product to send us an enquiry on WhatsApp.</p>
   </div>
   <div class="grid rail"><% featured.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
-  <p class="rail-hint" aria-hidden="true">Swipe to see more →</p>
+  <p class="rail-hint" aria-hidden="true">Swipe to see more&nbsp;<svg class="arr" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
   <p class="center"><a class="btn solid" href="/products">View all products</a></p>
 </section>
 <% } %>
@@ -142,7 +142,7 @@
         <div class="supply-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><%- svg %></svg></div>
         <h3><%= t %></h3>
         <p><%= d %></p>
-        <a class="supply-link" href="/contact">Enquire <span aria-hidden="true">→</span></a>
+        <a class="supply-link" href="/contact">Enquire <svg class="arr" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
       <% }) %>
     </div>
@@ -158,9 +158,9 @@
     </div>
     <% if (latestPosts.length > 1) { %>
     <div class="slider-nav">
-      <button type="button" class="slider-btn prev" aria-label="Previous article">←</button>
+      <button type="button" class="slider-btn prev" aria-label="Previous article"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <div class="slider-dots"><% latestPosts.forEach((p, i) => { %><button type="button" aria-label="Article <%= i + 1 %>"<%= i === 0 ? ' class=on' : '' %>></button><% }) %></div>
-      <button type="button" class="slider-btn next" aria-label="Next article">→</button>
+      <button type="button" class="slider-btn next" aria-label="Next article"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
     <% } %>
   </div>

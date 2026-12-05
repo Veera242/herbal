@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/fonts/jost/300.css">
 <link rel="stylesheet" href="/fonts/jost/400.css">
 <link rel="stylesheet" href="/fonts/jost/500.css">
+<link rel="stylesheet" href="/fonts/indic.css">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -31,7 +32,7 @@
       <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="20" stroke="#b8935a"/><path d="M21 31c0-9 4-15 10-18-1 9-4 15-10 18Z" fill="#173326"/><path d="M21 31c0-7-3-12-9-15 0 8 3 13 9 15Z" fill="#2f5a43"/><path d="M21 31V18" stroke="#b8935a" stroke-linecap="round"/></svg>
       <span><strong><%= s.brand %></strong><small>Herbal &amp; Pooja Wholesale</small></span>
     </a>
-    <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
+    <button class="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav>
       <% [['/','Home'],['/products','Products'],['/about','About Us'],['/blog','Blog'],['/contact','Contact']].forEach(([u,n]) => { %>
         <a href="<%= u %>" class="<%= (u === '/' ? path === '/' : path.startsWith(u)) ? 'on' : '' %>"><%= n %></a>
