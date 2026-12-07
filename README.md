@@ -40,8 +40,13 @@ shows the full website straight away. Product photos are in `public/img/products
 in `public/img/blog/`. Private data (enquiries, analytics, admin password) is never shipped.
 
 ## Environment settings
+Put them in a `.env` file next to `server.js` (copy `.env.example`; never commit `.env`) or in your
+host's environment settings, which take priority.
+
 | Variable | What it does |
 |---|---|
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare R2 bucket for photos uploaded in the admin (products, banners, blog covers). When set, uploads go to R2 and nothing is stored on the server. |
+| `R2_PUBLIC_URL` | Public address of the bucket (r2.dev URL or custom domain) used to show those photos. |
 | `ADMIN_PASSWORD` | Admin password (username `admin`). When set, it is applied on every start. **Set this on Voroa/Render.** |
 | `DATA_DIR` | Folder for `db.json` and uploaded photos. Point it at a persistent disk, e.g. `/var/data`. |
 | `UPLOADS_DIR` | Optional: separate folder for uploaded photos (default `DATA_DIR/uploads`, or `public/uploads`). |
@@ -68,6 +73,9 @@ To refresh `lib/catalogue.json` from a running site, copy its `data/db.json` and
 - `node_modules/`
 
 Back up `data/` and `public/uploads/` (or your `DATA_DIR`) from the server.
+
+Moving to R2 later: set the `R2_*` settings, stop the site, run `node scripts/move-uploads-to-r2.js`
+(copies existing `/uploads/` photos to the bucket and updates the database), then start it again.
 
 ## Hosting
 Runs on a Node host with a persistent disk behind HTTPS (for example with pm2:

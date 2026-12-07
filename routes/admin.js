@@ -9,8 +9,6 @@ const excel = require('../lib/excel');
 const mailer = require('../lib/mailer');
 const md = require('../lib/markdown');
 
-const { UPLOADS_DIR: uploadDir } = require('../lib/paths');
-fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
 const sheetUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 const bannerUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 2 } });
@@ -23,9 +21,8 @@ function imageExt(b) {
   return null;
 }
 const bad = (message) => Object.assign(new Error(message), { expose: true });
-const removeUpload = (url) => {
-  if (url && url.startsWith('/uploads/')) fs.rmSync(path.join(uploadDir, path.basename(url)), { force: true });
-};
+const storage = require('../lib/storage');
+const removeUpload = (url) => storage.remove(url); // R2 or local /uploads/; other images untouched
 const checkCsrf = (req, res, next) =>
   req.body && req.body._csrf && req.body._csrf === req.session.csrf
     ? next() : res.status(403).render('message', { title: 'Session expired', text: 'Please go back, refresh the page and try again.' });
@@ -78,13 +75,12 @@ router.get('/products', (req, res) => res.render('admin/products', {
 }));
 
 // Home page banners
-const saveImage = (file, old) => {
+const saveImage = async (file, old) => {
   const ext = imageExt(file.buffer);
   if (!ext) throw bad('Upload a JPG, PNG or WEBP image.');
-  const name = store.id() + '.' + ext;
-  fs.writeFileSync(path.join(uploadDir, name), file.buffer);
-  removeUpload(old);
-  return '/uploads/' + name;
+  const url = await storage.save(file.buffer, ext, store.id() + '.' + ext);
+  await removeUpload(old);
+  return url;
 };
 // ---- Blog ----
 const posts = () => (store.db.posts ||= []);
@@ -94,7 +90,7 @@ router.get('/blog', (req, res) => res.render('admin/blog', {
 const blogForm = (res, post) => res.render('admin/blog-form', { title: post ? 'Edit post' : 'New post', post });
 router.get('/blog/new', (req, res) => blogForm(res, null));
 router.get('/blog/:id/edit', (req, res, next) => { const p = posts().find((x) => x.id === req.params.id); return p ? blogForm(res, p) : next(); });
-router.post(['/blog', '/blog/:id'], upload.single('image'), checkCsrf, (req, res, next) => {
+router.post(['/blog', '/blog/:id'], upload.single('image'), checkCsrf, async (req, res, next) => {
   const old = req.params.id && posts().find((x) => x.id === req.params.id);
   if (req.params.id && !old) return next();
   const b = req.body;
@@ -104,8 +100,8 @@ router.post(['/blog', '/blog/:id'], upload.single('image'), checkCsrf, (req, res
   let slug = md.slugify(b.slug || title);
   if (posts().some((x) => x.slug === slug && x !== old)) slug = slug + '-' + store.id().slice(0, 4);
   let image = old ? old.image || '' : '';
-  if (req.file) image = saveImage(req.file, image);
-  if (b.removeImage) { removeUpload(image); image = ''; }
+  if (req.file) image = await saveImage(req.file, image);
+  if (b.removeImage) { await removeUpload(image); image = ''; }
   const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : new Date().toISOString().slice(0, 10);
   const data = { title, slug, excerpt: clean(b.excerpt, 280), content, image, date, published: !!b.published, updated: new Date().toISOString() };
   if (old) Object.assign(old, data); else posts().push({ id: store.id(), ...data });
@@ -119,11 +115,11 @@ router.post('/blog/:id/delete', checkCsrf, (req, res) => {
 });
 
 router.get('/banner', (req, res) => res.render('admin/banner', { title: 'Banners' }));
-router.post('/banner', bannerUpload.fields([{ name: 'heroImage', maxCount: 1 }, { name: 'ctaImage', maxCount: 1 }]), checkCsrf, (req, res) => {
+router.post('/banner', bannerUpload.fields([{ name: 'heroImage', maxCount: 1 }, { name: 'ctaImage', maxCount: 1 }]), checkCsrf, async (req, res) => {
   const s = store.db.settings;
   const f = req.files || {};
-  if (f.heroImage) s.heroImage = saveImage(f.heroImage[0], s.heroImage);
-  if (f.ctaImage) s.ctaImage = saveImage(f.ctaImage[0], s.ctaImage);
+  if (f.heroImage) s.heroImage = await saveImage(f.heroImage[0], s.heroImage);
+  if (f.ctaImage) s.ctaImage = await saveImage(f.ctaImage[0], s.ctaImage);
   if (req.body.resetHero) { removeUpload(s.heroImage); delete s.heroImage; }
   if (req.body.resetCta) { removeUpload(s.ctaImage); delete s.ctaImage; }
   for (const k of ['heroEyebrow', 'heroTitle', 'heroText', 'heroButton', 'ctaTitle', 'ctaText']) s[k] = clean(req.body[k], 300);
@@ -195,7 +191,7 @@ router.get('/products/:id/edit', (req, res, next) => {
 });
 
 // multer runs before the CSRF check because it is what parses multipart fields
-router.post(['/products', '/products/:id'], upload.single('image'), checkCsrf, (req, res, next) => {
+router.post(['/products', '/products/:id'], upload.single('image'), checkCsrf, async (req, res, next) => {
   const old = req.params.id && store.db.products.find((x) => x.id === req.params.id);
   if (req.params.id && !old) return next();
   const b = req.body;
@@ -203,14 +199,7 @@ router.post(['/products', '/products/:id'], upload.single('image'), checkCsrf, (
   if (!clean(b.name) || !(price >= 0) || !(mrp >= 0)) throw bad('Enter a product name. Prices must be numbers (leave empty for "Price on request").');
   if (!store.db.categories.includes(b.category)) throw bad('Choose a category.');
   let image = old ? old.image : '/img/placeholder.svg';
-  if (req.file) {
-    const ext = imageExt(req.file.buffer);
-    if (!ext) throw bad('Upload a JPG, PNG or WEBP image.');
-    const name = store.id() + '.' + ext;
-    fs.writeFileSync(path.join(uploadDir, name), req.file.buffer);
-    removeUpload(image);
-    image = '/uploads/' + name;
-  }
+  if (req.file) image = await saveImage(req.file, image);
   const data = {
     name: clean(b.name, 90), category: b.category, price, mrp, size: clean(b.size, 30),
     short: clean(b.short, 140), description: clean(b.description, 2000), image,

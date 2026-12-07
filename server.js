@@ -1,3 +1,4 @@
+require('./lib/env'); // .env settings first (R2, ADMIN_PASSWORD, ...)
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
